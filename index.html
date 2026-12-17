@@ -49,6 +49,10 @@ K.push(
 ()=>{const t=one(AT.filter(t=>ids.some(i=>hit(t,i)>1)));return out("Wer ist schwach gegen "+t+"?",nm(one(ids.filter(i=>hit(t,i)>1))),by(i=>hit(t,i)<=1))},
 ()=>{const t=one(AT.filter(t=>ids.filter(i=>hit(t,i)<1).length));return out("Wer hält "+t+" gut aus?",nm(one(ids.filter(i=>hit(t,i)<1))),by(i=>hit(t,i)>=1))}
 );
+K.push(
+()=>{const t=one(T.filter(t=>by(i=>has(i,t)).length>5)),s=take(ids.filter(i=>has(i,t)),4),three=s.slice(0,3),common=P[three[0]][1].filter(x=>three.every(i=>has(i,x)));return out("Wer gehört dazu? "+three.map(nm).join(", ")+" und …",nm(s[3]),by(i=>!common.some(x=>has(i,x))))},
+()=>{const wins=(a,b)=>P[a][1].some(t=>hit(t,b)>1);let i,g;do{i=one(ids);g=ids.filter(a=>wins(a,i))}while(!g.length);return out("Kampfduell! Wer hat den Vorteil gegen "+nm(i)+"?",nm(one(g)),by(a=>a!=i&&!wins(a,i)))}
+);
 let bag=[];
 function make(){if(!bag.length)bag=mix(K);return bag.pop()()}
 const m=document.getElementById("m");
