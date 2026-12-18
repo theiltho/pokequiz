@@ -1,8 +1,8 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#2456c7"><title>Lenos Pokequiz</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#2456c7"><title>Lenos Pokequiz</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#2456c7;color:#14213d;font-family:ui-rounded,"Nunito",system-ui,sans-serif;font-weight:800;text-align:center}
 main{max-width:30rem;margin:auto;padding:20px 16px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px}
-h1{color:#ffd23f;font-size:2.6rem;margin:0}.card{background:#fff;border-radius:28px;padding:24px 12px;font-size:1.8rem}
+h1{color:#ffd23f;font-size:2.6rem;margin:0}.card{white-space:pre-line;background:#fff;border-radius:28px;padding:24px 12px;font-size:1.8rem}
 .big{font-size:4rem}.info{color:#fff;font-size:1.3rem}
 button{font:inherit;font-size:1.5rem;min-height:76px;border:0;border-radius:22px;background:#fff;color:inherit;box-shadow:0 6px 0 #14213d;padding:8px}
 button.go{background:#ffd23f}button.ok{background:#8ee07a}button.no{background:#ffb0a3}
@@ -53,12 +53,17 @@ K.push(
 ()=>{const t=one(T.filter(t=>by(i=>has(i,t)).length>5)),s=take(ids.filter(i=>has(i,t)),4),three=s.slice(0,3),common=P[three[0]][1].filter(x=>three.every(i=>has(i,x)));return out("Wer gehört dazu? "+three.map(nm).join(", ")+" und …",nm(s[3]),by(i=>!common.some(x=>has(i,x))))},
 ()=>{const wins=(a,b)=>P[a][1].some(t=>hit(t,b)>1);let i,g;do{i=one(ids);g=ids.filter(a=>wins(a,i))}while(!g.length);return out("Kampfduell! Wer hat den Vorteil gegen "+nm(i)+"?",nm(one(g)),by(a=>a!=i&&!wins(a,i)))}
 );
+K.push(()=>{const i=one(ids),t=one(P[i][1]),c=X[i][0],l=nm(i)[0];
+const hs=x=>(has(x,t)?1:0)+(X[x][0]==c?1:0)+(nm(x)[0]==l?1:0);
+const near=ids.filter(x=>x!=i&&hs(x)<3&&hs(x)>0),far=ids.filter(x=>x!=i&&hs(x)==0);
+const w=[...take(near,3),...take(far,3)].slice(0,3).map(nm);
+return{q:"Wer bin ich?\nIch bin "+C[c].replace(/^\S+ /,"")+".\nIch bin "+t+".\nIch fange mit "+l+" an.",r:nm(i),a:mix([nm(i),...w])}});
 let bag=[];
 function make(){if(!bag.length)bag=mix(K);return bag.pop()()}
 const m=document.getElementById("m");
 function el(tag,cls,text,click){const e=document.createElement(tag);e.className=cls;e.textContent=text;if(click)e.onclick=click;m.append(e);return e}
 function start(){m.innerHTML="";el("h1","","Lenos Pokequiz");el("div","info","Wie viele Fragen?");[5,10,20].forEach(n=>el("button","go",n+" Fragen",()=>play(n)))}
-function play(n){
+function play(n){history.pushState({q:1},"");
  let nr=0,good=0;const seen=new Set;
  (function next(){
   if(nr==n)return end(good,n);
@@ -72,6 +77,7 @@ function play(n){
     el("button","go","Weiter",next).scrollIntoView({block:"nearest"})}});
  })();
 }
-function end(g,n){m.innerHTML="";el("div","card stars",("⭐".repeat(g)+"☆".repeat(n-g)).match(/.{1,10}/gu).join("\n"));el("div","card",g+" von "+n+" richtig!");el("button","go","Nochmal",start)}
+function end(g,n){m.innerHTML="";el("div","card stars",("⭐".repeat(g)+"☆".repeat(n-g)).match(/.{1,10}/gu).join("\n"));el("div","card",g+" von "+n+" richtig!");el("button","go","Nochmal",()=>history.back())}
+addEventListener("popstate",start);
 start();
 </script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script></html>
